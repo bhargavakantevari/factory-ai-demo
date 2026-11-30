@@ -25,9 +25,23 @@ pip install -r requirements.txt
 FLASK_APP=run.py flask run
 ```
 
+### Configuration
+
+| Variable | Purpose |
+| --- | --- |
+| `FLASK_SECRET_KEY` | Key used to sign session cookies. If unset, a random key is generated at startup, so sessions do not survive restarts. |
+| `ADMIN_PASSWORD` | Password of the `admin` account. If unset, a random password is generated and printed at startup. |
+| `SESSION_COOKIE_SECURE` | Set to `1` when serving over HTTPS to mark the session cookie `Secure`. |
+
+### Tests
+
+```
+python -m unittest discover -s tests -v
+```
+
 ### Vulnerabilities
 
-This project contains the following vulnerabilities:
+The project originally contained the following deliberate vulnerabilities:
 
 - Remote Code Execution
 - SQL injection
@@ -38,18 +52,6 @@ This project contains the following vulnerabilities:
 - Broken Access Control
 - Security Misconfiguration
 
-You can find each one in the codebase by grepping for the string
-`vulnerability`:
-
-```
-$ grep vulnerability . -R -n | grep -v README
-./flask_webgoat/actions.py:43:    # vulnerability: Remote Code Execution
-./flask_webgoat/users.py:37:    # vulnerability: SQL Injection
-./flask_webgoat/auth.py:17:    # vulnerability: SQL Injection
-./flask_webgoat/actions.py:60:    # vulnerability: Insecure Deserialization
-./flask_webgoat/actions.py:35:        # vulnerability: Directory Traversal
-./flask_webgoat/auth.py:45:        # vulnerability: Open Redirect
-./flask_webgoat/__init__.py:12:        # vulnerability: Sensitive Data Exposure
-./run.py:7:    # vulnerability: Broken Access Control
-./run.py:9:    # vulnerability: Security Misconfiguration
-```
+They have been remediated, and the dependencies were updated to versions
+with no known advisories. See `security-report.md` for each finding and its
+fix. The original vulnerable code is available in the git history.
