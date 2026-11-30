@@ -1,7 +1,34 @@
+from urllib.parse import urlsplit
+
 from flask import Blueprint, request, jsonify, session, redirect
+from werkzeug.security import check_password_hash
+
 from . import query_db
 
 bp = Blueprint("auth", __name__)
+
+
+def authenticate(username, password):
+    query = "SELECT id, username, password, access_level FROM user WHERE username = ?"
+    row = query_db(query, (username,), True)
+    if row is None or not check_password_hash(row[2], password):
+        return None
+    return (row[0], row[1], row[3])
+
+
+def start_session(user_info):
+    session.clear()
+    session["user_info"] = user_info
+
+
+def is_safe_redirect_url(url):
+    """Accept only same-origin relative paths such as ``/search?query=a``."""
+    if any(ord(char) < 0x20 or char == "\\" for char in url):
+        return False
+    if not url.startswith("/") or url.startswith("//"):
+        return False
+    parts = urlsplit(url)
+    return not parts.scheme and not parts.netloc
 
 
 @bp.route("/login", methods=["POST"])
@@ -14,15 +41,10 @@ def login():
             400,
         )
 
-    # vulnerability: SQL Injection
-    query = (
-        "SELECT id, username, access_level FROM user WHERE username = '%s' AND password = '%s'"
-        % (username, password)
-    )
-    result = query_db(query, [], True)
-    if result is None:
+    user_info = authenticate(username, password)
+    if user_info is None:
         return jsonify({"bad_login": True}), 400
-    session["user_info"] = (result[0], result[1], result[2])
+    start_session(user_info)
     return jsonify({"success": True})
 
 
@@ -39,10 +61,10 @@ def login_and_redirect():
             400,
         )
 
-    query = "SELECT id, username, access_level FROM user WHERE username = ? AND password = ?"
-    result = query_db(query, (username, password), True)
-    if result is None:
-        # vulnerability: Open Redirect
+    user_info = authenticate(username, password)
+    if user_info is None:
+        if not is_safe_redirect_url(url):
+            return jsonify({"error": "url must be a relative path on this site"}), 400
         return redirect(url)
-    session["user_info"] = (result[0], result[1], result[2])
+    start_session(user_info)
     return jsonify({"success": True})
