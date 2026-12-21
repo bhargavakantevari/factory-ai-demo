@@ -18,11 +18,22 @@ web framework.
 
 ### Run
 
+Use Python 3.9 or newer. Dependency updates do not remove the intentional
+application vulnerabilities. Run only in an isolated training environment,
+never with real credentials or data. See [security-report.md](security-report.md)
+for the audit findings and remaining risks.
+
 ```
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 FLASK_APP=run.py flask run
+```
+
+### Compatibility checks
+
+```
+python -m unittest discover -s tests -v
 ```
 
 ### Vulnerabilities
