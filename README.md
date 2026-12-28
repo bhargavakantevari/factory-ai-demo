@@ -18,11 +18,23 @@ web framework.
 
 ### Run
 
+Use Python 3.9 or newer. This application intentionally contains exploitable
+training exercises. Dependency updates do not make it safe for production.
+Run it only in an isolated, disposable environment without real credentials,
+sensitive files, or public network exposure. See [security-report.md](security-report.md)
+for the audit findings and remaining risks.
+
 ```
 python -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
 FLASK_APP=run.py flask run
+```
+
+### Tests
+
+```
+python -m unittest discover -s tests -v
 ```
 
 ### Vulnerabilities
